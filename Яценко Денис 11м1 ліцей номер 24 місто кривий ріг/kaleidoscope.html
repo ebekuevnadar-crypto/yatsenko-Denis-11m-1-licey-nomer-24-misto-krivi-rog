@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Калейдоскоп</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .canvas-wrapper { text-align: center; margin-top: 40px; }
+        canvas { background: white; border-radius: 50%; box-shadow: 0 10px 30px rgba(0,0,0,0.1); cursor: crosshair; }
+        .controls { margin-top: 20px; display: flex; justify-content: center; gap: 10px; }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <div class="hero">
+            <h1>Квітковий Калейдоскоп</h1>
+            <p>Створи свій візерунок. Просто малюй мишкою.</p>
+        </div>
+        
+        <div class="canvas-wrapper">
+            <canvas id="kCanvas" width="500" height="500"></canvas>
+            <div class="controls">
+                <input type="color" id="color" value="#0057B8">
+                <button class="btn btn-primary" onclick="clearCanvas()">Очистити</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/main.js"></script>
+    <script>
+        const cvs = document.getElementById('kCanvas');
+        const cx = cvs.getContext('2d');
+        const col = document.getElementById('color');
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+        
+        cx.translate(250, 250);
+        
+        function draw(e) {
+            if (!isDrawing) return;
+            const rect = cvs.getBoundingClientRect();
+            const x = e.clientX - rect.left - 250;
+            const y = e.clientY - rect.top - 250;
+            
+            cx.strokeStyle = col.value;
+            cx.lineWidth = 4;
+            cx.lineCap = 'round';
+            
+            for (let i = 0; i < 8; i++) {
+                cx.rotate(Math.PI / 4);
+                cx.beginPath();
+                cx.moveTo(lastX, lastY);
+                cx.lineTo(x, y);
+                cx.stroke();
+                
+                cx.save();
+                cx.scale(1, -1);
+                cx.beginPath();
+                cx.moveTo(lastX, lastY);
+                cx.lineTo(x, y);
+                cx.stroke();
+                cx.restore();
+            }
+            lastX = x;
+            lastY = y;
+        }
+        
+        cvs.addEventListener('mousedown', e => {
+            isDrawing = true;
+            const rect = cvs.getBoundingClientRect();
+            lastX = e.clientX - rect.left - 250;
+            lastY = e.clientY - rect.top - 250;
+        });
+        
+        window.addEventListener('mouseup', () => isDrawing = false);
+        cvs.addEventListener('mousemove', draw);
+        
+        function clearCanvas() {
+            cx.save();
+            cx.setTransform(1, 0, 0, 1, 0, 0);
+            cx.clearRect(0, 0, 500, 500);
+            cx.restore();
+            cx.translate(250, 250);
+        }
+    </script>
+</body>
+</html>
